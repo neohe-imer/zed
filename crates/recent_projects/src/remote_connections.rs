@@ -569,7 +569,8 @@ mod tests {
         let url_paths = ["/C:/", "/C:/project/src/lib.rs", "/a:12"];
         for (path_style, expected_paths) in [
             (PathStyle::Windows, ["C:/", "C:/project/src/lib.rs", "/a"]),
-            (PathStyle::Unix, ["/C:/", "/C:/project/src/lib.rs", "/a"]),
+            // On Unix `/C:` is a plain directory, so its trailing separator is dropped.
+            (PathStyle::Unix, ["/C:", "/C:/project/src/lib.rs", "/a"]),
         ] {
             let (opts, _server_session, connect_guard) = RemoteClient::fake_server(cx, server_cx);
             cx.update(|cx| remote::MockConnection::set_path_style(&opts, path_style, cx));
